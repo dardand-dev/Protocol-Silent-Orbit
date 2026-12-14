@@ -135,4 +135,16 @@ def show_room(title, description):
     st.write(description)
 
 
-
+def show_player_info():
+    """Show the player information"""
+    st.subheader(f"👤 {st.session_state.player_name}")
+    leftCol, rightCol = st.columns(2)
+    with leftCol:
+        st.write(f"🫁 Oxygen: {st.session_state.oxygen} / {st.session_state.max_oxygen}")
+    with rightCol:
+        st.write(f"💼 Inventory: {', '.join(st.session_state.inventory)}")
+    st.caption(
+        f"Room {st.session_state.room_number + 1} "
+        f"of {len(st.session_state.rooms)}"
+    )
+    st.divider()
