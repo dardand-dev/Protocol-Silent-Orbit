@@ -1,6 +1,5 @@
 import os
 import random
-
 import streamlit as st
 from dotenv import load_dotenv
 from google import genai
@@ -11,7 +10,7 @@ client = genai.Client(api_key=api_key) if api_key else None
 
 
 # ================================================================
-# PAGE SETUP 
+# PAGE SETUP
 # ================================================================
 
 st.set_page_config(page_title="Protocol: Silent Orbit", page_icon="🛰️", layout="centered")
@@ -31,10 +30,6 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# Image 
-st.image("spaceship.png", use_container_width=True)
-
-
 
 # ================================================================
 # GAME SETUP — INITIALISE VALUES ONCE
@@ -45,9 +40,9 @@ if "game_started" not in st.session_state:
 
 
 def start_game(name):
-    """"Games starting values ie heath, inventory and so on"""
+    """Games starting values ie oxygen, inventory and so on"""
     st.session_state.game_started = True
-    st.session_state.player_name  = name
+    st.session_state.player_name = name
     st.session_state.oxygen = 5
     st.session_state.max_oxygen = 5
     st.session_state.inventory = []
@@ -57,16 +52,18 @@ def start_game(name):
     st.session_state.result_message = ""
     st.session_state.result_value = ""
     st.session_state.action_complete = False
+    st.session_state.action_complete = False
+    st.session_state.tried_escape_pods = False
 
 
 def restart_game():
-    """"clear saved game values and return to start screen"""
+    """clear saved game values and return to start screen"""
     st.session_state.clear()
     st.rerun()
 
 
 def countinue_game():
-    """"clear the last action and move onto next room"""
+    """clear the last action and move onto next room"""
     st.session_state.room_number += 1
     st.session_state.action_complete = False
     st.session_state.result_type = ""
@@ -78,7 +75,6 @@ def countinue_game():
 def get_current_room():
     """Use the room number to find the name of the current room."""
     return st.session_state.rooms[st.session_state.room_number]
-
 
 
 # =====================================#
@@ -94,11 +90,11 @@ def generate_story(room, action, outcome, fallback):
     invetory_text = ", ".join(st.session_state.inventory)
 
     prompt = f"""
-"You are the storyteller for Protocol: Silent Orbit, a sci-fi thriller game."
+You are the storyteller for Protocol: Silent Orbit, a sci-fi thriller game.
 
 Player: {st.session_state.player_name}
 Room: {room}
-Health: {st.session_state.oxygen} / {st.session_state.max_oxygen}
+Oxygen: {st.session_state.oxygen} / {st.session_state.max_oxygen}
 Inventory: {invetory_text}
 
 Action: {action}
@@ -126,8 +122,9 @@ Do not introduce new choices.
         st.error(f"Gemini error: {error}")
         return fallback, error
 
+
 # ============================================
-# DISPLAY FUNCTIONS 
+# DISPLAY FUNCTIONS
 # ============================================
 
 def show_room(title, description):
@@ -172,7 +169,7 @@ def show_result():
         st.error(f"💔 DAMAGE: You lose {value} oxygen.")
         st.write(message)
     elif kind == "heal":
-        st.success(f"🫧 HEALED: You recover {value} health.")
+        st.success(f"🫧 HEALED: You recover {value} oxygen.")
         st.write(message)
     elif kind == "success":
         st.success(message)
@@ -212,7 +209,6 @@ def heal_player(amount):
     return st.session_state.oxygen - old_health
 
 
-
 # =============================
 # GAME MECHANICS
 # =============================
@@ -225,21 +221,17 @@ def chance_encounter(button_text, room, action, success_number, success_outcome,
     if st.button(button_text):
         roll = roll_dice(6)
 
-        
         if bonus_item != "" and has_item(bonus_item):
             roll += 2
 
         # decides whether the player succeeds.
         if roll >= success_number:
-            story = generate_story(room, action, success_outcome, success_fallback)
+            story, error = generate_story(room, action, success_outcome, success_fallback)
             set_result("success", story)
         else:
             take_damage(damage)
-            story = generate_story(room, action, failure_outcome, failure_fallback)
+            story, error = generate_story(room, action, failure_outcome, failure_fallback)
             set_result("damage", story, damage)
-
-        st.rerun()
-
 
 
 # ================================================================
@@ -247,6 +239,8 @@ def chance_encounter(button_text, room, action, success_number, success_outcome,
 # ================================================================
 
 if not st.session_state.game_started:
+    st.image("cryobay.png", use_container_width=True)
+
     st.write(
         "You wake early from cryo-sleep aboard the USCSS Odyssey, a deep-space "
         "research vessel orbiting a dead star. The lights flicker on emergency red power. "
@@ -254,23 +248,7 @@ if not st.session_state.game_started:
         "three hours ago in a 'routine airlock malfunction'. You are the only crew member "
         "awake, and communications with Earth are down."
     )
-    st.markdown(
-    """
-    <h3 style="
-        font-family: 'Courier New', Courier, monospace;
-        font-weight: 800;
-        letter-spacing: 3px;
-        text-transform: uppercase;
-        color: #38bdf8;
-        border-bottom: 1px solid #1e293b;
-        padding-bottom: 6px;
-        margin-bottom: 12px;
-    ">
-        -- CREW IDENTIFICATION --
-    </h3>
-    """,
-    unsafe_allow_html=True
-)
+    st.subheader("Crew Identification:")
     entered_name = st.text_input("Enter your name or callsign:")
     if st.button("Leave Cryo-Pod"):
         if entered_name.strip():
@@ -295,3 +273,54 @@ else:
         if st.button("🔄 Wake Up Again"):
             restart_game()
         st.stop()
+
+    # ============================================================
+    # ROOM 1 — Cryo-Bay
+    # ============================================================
+
+    if room == "Cryo-Bay":
+        st.image("cryobay.png", use_container_width=True)
+
+        with st.container(border=True):
+            show_room(
+                "❄️ CRYO-BAY",
+                "Frost cracks off your pod as red emergency strips flicker along the dark deck. \n "
+                "M.I.R.A. chimes calmly: 'Proceed directly to the Escape Pods. Avoid the Airlock and Server Room.' \n "
+                "Beside your pod, an emergency supply locker hangs half-open."
+            )
+
+        if not st.session_state.action_complete:
+            left, right = st.columns(2)
+            with left:
+                if st.button("Open the supply locker"):
+                    add_item("Plasma Torch")
+                    set_result("item", "You found a Plasma Torch!", "Plasma Torch")
+            with right:
+                if st.button("Leave the locker"):
+                    set_result(
+                        "story",
+                        "You leave the locker alone. M.I.R.A. replies softly: 'A sensible choice, specialist.'"
+                    )
+        
+        else:
+            show_result()
+
+            if not st.session_state.tried_escape_pods:
+                pod_col, med_col = st.columns(2)
+                with pod_col:
+                    if st.button("Follow M.I.R.A. to the Escape Pods"):
+                        st.session_state.tried_escape_pods = True
+                        take_damage(1)
+                        set_result(
+                            "warning",
+                            "You make the long trek to the Escape Pods—only to find the bay sealed and 'offline'. "
+                            "M.I.R.A. chimes sweetly: 'Apologies, specialist. Diagnostics show a sudden lock fault. "
+                            "The Med-Bay remains your best alternative.' You lost 1 oxygen walking there and back."
+                        )
+                        st.rerun()
+                with med_col:
+                    if st.button("Check the Med-Bay instead"):
+                        countinue_game()
+            else:
+                if st.button("Check the Med-Bay instead"):
+                    countinue_game()
