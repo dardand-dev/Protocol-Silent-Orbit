@@ -1,4 +1,6 @@
 import os
+import random
+
 import streamlit as st
 from dotenv import load_dotenv
 from google import genai
@@ -118,12 +120,11 @@ Do not introduce new choices.
             generation_config={"thinking_level": "minimal"}
         )
         if response.output_text:
-            return response
+            return response.output_text, None
         return fallback, "got no response from gemini"
     except Exception as error:
         st.error(f"Gemini error: {error}")
         return fallback, error
-
 
 # ============================================
 # DISPLAY FUNCTIONS 
@@ -177,3 +178,64 @@ def show_result():
         st.success(message)
     else:
         st.info(message)
+
+
+def show_countinue_button(text="Continue"):
+    """Only offer Continue after the room action is finished."""
+    if st.button(text):
+        countinue_game()
+
+
+def add_item(item):
+    """Avoid duplicate items when a button is clicked again."""
+    if item not in st.session_state.inventory:
+        st.session_state.inventory.append(item)
+
+
+def has_item(item):
+    return item in st.session_state.inventory
+
+
+def remove_item(item):
+    if has_item(item):
+        st.session_state.inventory.remove(item)
+
+
+def take_damage(amount):
+    st.session_state.oxygen = max(0, st.session_state.oxygen - amount)
+
+
+def heal_player(amount):
+    old_health = st.session_state.oxygen
+    st.session_state.oxygen = min(st.session_state.max_oxygen, st.session_state.oxygen + amount)
+    # RETURN HOW MUCH THE PLAYER ACTUALLY RECOVERED, NOT HOW MUCH Was OFFERED
+    return st.session_state.oxygen - old_health
+
+
+
+# =============================
+# GAME MECHANICS
+# =============================
+
+def roll_dice(max_val):
+    return random.randint(1, max_val)
+
+
+def chance_encounter(button_text, room, action, success_number, success_outcome, success_fallback, failure_outcome, failure_fallback, damage, bonus_item=""):
+    if st.button(button_text):
+        roll = roll_dice(6)
+
+        
+        if bonus_item != "" and has_item(bonus_item):
+            roll += 2
+
+        # decides whether the player succeeds.
+        if roll >= success_number:
+            story = generate_story(room, action, success_outcome, success_fallback)
+            set_result("success", story)
+        else:
+            take_damage(damage)
+            story = generate_story(room, action, failure_outcome, failure_fallback)
+            set_result("damage", story, damage)
+
+        st.rerun()
