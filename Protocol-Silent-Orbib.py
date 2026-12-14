@@ -157,3 +157,23 @@ def set_result(result_type, message, value=""):
     st.session_state.result_value = value
     st.session_state.action_complete = True
     st.rerun()
+
+
+def show_result():
+    """Show an appropriate message based on the saved result type."""
+    kind = st.session_state.result_type
+    message = st.session_state.result_message
+    value = st.session_state.result_value
+    if kind == "item":
+        st.success(f"NEW ITEM: {value}")
+        st.write(message)
+    elif kind == "damage":
+        st.error(f"💔 DAMAGE: You lose {value} oxygen.")
+        st.write(message)
+    elif kind == "heal":
+        st.success(f"🫧 HEALED: You recover {value} health.")
+        st.write(message)
+    elif kind == "success":
+        st.success(message)
+    else:
+        st.info(message)
