@@ -12,9 +12,26 @@ client = genai.Client(api_key=api_key) if api_key else None
 # 1. PAGE SETUP 
 # ================================================================
 
+st.set_page_config(page_title="Protocol: Silent Orbit", page_icon="🛰️", layout="centered")
 
-st.set_page_config(page_title="Protocol:Silent Orbit", page_icon="🛰️", layout="centered")
-st.title("🛰️Protocol: Silent Orbit")
+st.markdown(
+    """
+    <h1 style="
+        text-align: center;
+        color: #00f3ff;
+        font-family: 'Courier New', monospace;
+        text-shadow: 0 0 10px #00f3ff, 0 0 20px #0077ff;
+        letter-spacing: 4px;
+    ">
+        🛰️ PROTOCOL: SILENT ORBIT
+    </h1>
+    """,
+    unsafe_allow_html=True,
+)
+
+# 2. Your banner image right underneath
+st.image("your_image.png", use_container_width=True)
+
 
 
 # ================================================================
@@ -29,8 +46,8 @@ def start_game(name):
     """"Games starting values ie heath, inventory and so on"""
     st.session_state.game_started = True
     st.session_state.player_name  = name
-    st.session_state.health = 5
-    st.session_state.max_health = 5
+    st.session_state.oxygen = 5
+    st.session_state.max_oxygen = 5
     st.session_state.inventory = []
     st.session_state.rooms = ["Cryo-Bay", "Med-Bay", "Airlock", "Crew Quarters", "Cargo Hold", "AI Core", "Bridge"]
     st.session_state.room_number = 0
