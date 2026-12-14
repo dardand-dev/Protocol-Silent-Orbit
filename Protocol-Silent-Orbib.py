@@ -148,3 +148,12 @@ def show_player_info():
         f"of {len(st.session_state.rooms)}"
     )
     st.divider()
+
+
+def set_result(result_type, message, value=""):
+    """Save outcome so it remains visible after a rerun."""
+    st.session_state.result_type = result_type
+    st.session_state.result_message = message
+    st.session_state.result_value = value
+    st.session_state.action_complete = True
+    st.rerun()
