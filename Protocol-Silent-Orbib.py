@@ -9,7 +9,7 @@ client = genai.Client(api_key=api_key) if api_key else None
 
 
 # ================================================================
-# 1. PAGE SETUP 
+# PAGE SETUP 
 # ================================================================
 
 st.set_page_config(page_title="Protocol: Silent Orbit", page_icon="🛰️", layout="centered")
@@ -35,7 +35,7 @@ st.image("spaceship.png", use_container_width=True)
 
 
 # ================================================================
-# 2. GAME SETUP — INITIALISE VALUES ONCE
+# GAME SETUP — INITIALISE VALUES ONCE
 # ================================================================
 
 if "game_started" not in st.session_state:
@@ -123,4 +123,16 @@ Do not introduce new choices.
     except Exception as error:
         st.error(f"Gemini error: {error}")
         return fallback, error
+
+
+# ============================================
+# DISPLAY FUNCTIONS 
+# ============================================
+
+def show_room(title, description):
+    """Display a room heading and its description."""
+    st.header(title)
+    st.write(description)
+
+
 
