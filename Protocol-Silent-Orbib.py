@@ -71,3 +71,8 @@ def countinue_game():
     st.session_state.result_message = ""
     st.session_state.result_value = ""
     st.rerun()
+
+
+def get_current_room():
+    """Use the room number to find the name of the current room."""
+    return st.session_state.rooms[st.session_state.room_number]
