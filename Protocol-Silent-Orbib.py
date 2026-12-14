@@ -29,8 +29,8 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# 2. Your banner image right underneath
-st.image("your_image.png", use_container_width=True)
+# Image 
+st.image("spaceship.png", use_container_width=True)
 
 
 
@@ -57,4 +57,17 @@ def start_game(name):
     st.session_state.action_complete = False
 
 
+def restart_game():
+    """"clear saved game values and return to start screen"""
+    st.session_state.clear()
+    st.rerun()
 
+
+def countinue_game():
+    """"clear the last action and move onto next room"""
+    st.session_state.room_number += 1
+    st.session_state.action_complete = False
+    st.session_state.result_type = ""
+    st.session_state.result_message = ""
+    st.session_state.result_value = ""
+    st.rerun()
