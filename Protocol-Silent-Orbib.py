@@ -239,3 +239,59 @@ def chance_encounter(button_text, room, action, success_number, success_outcome,
             set_result("damage", story, damage)
 
         st.rerun()
+
+
+
+# ================================================================
+# START SCREEN
+# ================================================================
+
+if not st.session_state.game_started:
+    st.write(
+        "You wake early from cryo-sleep aboard the USCSS Odyssey, a deep-space "
+        "research vessel orbiting a dead star. The lights flicker on emergency red power. "
+        "The ship's AI, M.I.R.A., greets you calmly: Chief Engineer Dr. Aris Thorne died "
+        "three hours ago in a 'routine airlock malfunction'. You are the only crew member "
+        "awake, and communications with Earth are down."
+    )
+    st.markdown(
+    """
+    <h3 style="
+        font-family: 'Courier New', Courier, monospace;
+        font-weight: 800;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+        color: #38bdf8;
+        border-bottom: 1px solid #1e293b;
+        padding-bottom: 6px;
+        margin-bottom: 12px;
+    ">
+        -- CREW IDENTIFICATION --
+    </h3>
+    """,
+    unsafe_allow_html=True
+)
+    entered_name = st.text_input("Enter your name or callsign:")
+    if st.button("Leave Cryo-Pod"):
+        if entered_name.strip():
+            start_game(entered_name.strip())
+            st.rerun()
+        else:
+            st.warning("M.I.R.A.: Identification required before you leave the cryo-pod.")
+
+else:
+    show_player_info()
+    room = get_current_room()
+
+    # Game-over check: if oxygen is zero, stop the game.
+    if st.session_state.oxygen <= 0:
+        show_room(
+            "❄️ The Cold Sleep",
+            "Your lungs burn as the air thins. Somewhere above you, a vent hisses. "
+            "M.I.R.A.'s voice is soft and patient: 'You need to rest now.' "
+            "Your vision fades. When the cryo-pod seals, you won't remember any of this."
+        )
+        st.error("M.I.R.A.: Crew member returned to cryo-sleep. Memory wipe complete.")
+        if st.button("🔄 Wake Up Again"):
+            restart_game()
+        st.stop()
