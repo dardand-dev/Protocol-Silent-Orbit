@@ -76,3 +76,51 @@ def countinue_game():
 def get_current_room():
     """Use the room number to find the name of the current room."""
     return st.session_state.rooms[st.session_state.room_number]
+
+
+
+# =====================================#
+# AI prompt story implementation
+# =====================================#
+
+def generate_story(room, action, outcome, fallback):
+    """Using Gemini to narrate an event"""
+    if client is None:
+        st.warning("No GEMINI_API_KEY found — using fallback text.")
+        return fallback, "No GEMINI_API_KEY found — using fallback text."
+
+    invetory_text = ", ".join(st.session_state.inventory)
+
+    prompt = f"""
+"You are the storyteller for Protocol: Silent Orbit, a sci-fi thriller game."
+
+Player: {st.session_state.player_name}
+Room: {room}
+Health: {st.session_state.oxygen} / {st.session_state.max_oxygen}
+Inventory: {invetory_text}
+
+Action: {action}
+Outcome: {outcome}
+
+Describe what happens in 40-60 words.
+
+Use second person.
+Use tense, atmospheric, and concise language.
+Do not change the outcome.
+Do not change oxygen or inventory.
+Do not introduce new choices.
+"""
+
+    try:
+        response = client.interactions.create(
+            model="gemini-3.5-flash-lite",
+            input=prompt,
+            generation_config={"thinking_level": "minimal"}
+        )
+        if response.output_text:
+            return response
+        return fallback, "got no response from gemini"
+    except Exception as error:
+        st.error(f"Gemini error: {error}")
+        return fallback, error
+
