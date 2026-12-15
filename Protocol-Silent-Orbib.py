@@ -43,15 +43,14 @@ def start_game(name):
     """Games starting values ie oxygen, inventory and so on"""
     st.session_state.game_started = True
     st.session_state.player_name = name
-    st.session_state.oxygen = 5
-    st.session_state.max_oxygen = 5
+    st.session_state.oxygen = 100
+    st.session_state.max_oxygen = 100
     st.session_state.inventory = []
     st.session_state.rooms = ["Cryo-Bay", "Med-Bay", "Airlock", "Crew Quarters", "Cargo Hold", "AI Core", "Bridge"]
     st.session_state.room_number = 0
     st.session_state.result_type = ""
     st.session_state.result_message = ""
     st.session_state.result_value = ""
-    st.session_state.action_complete = False
     st.session_state.action_complete = False
     st.session_state.tried_escape_pods = False
 
@@ -87,10 +86,16 @@ def generate_story(room, action, outcome, fallback):
         st.warning("No GEMINI_API_KEY found — using fallback text.")
         return fallback, "No GEMINI_API_KEY found — using fallback text."
 
-    invetory_text = ", ".join(st.session_state.inventory)
+    invetory_text = ", ".join(st.session_state.inventory) or "nothing"
 
     prompt = f"""
 You are the storyteller for Protocol: Silent Orbit, a sci-fi thriller game.
+
+Story facts (always follow these):
+- The game is set aboard the USCSS Odyssey, a research vessel orbiting a dead star.
+- Dr. Aris Thorne was the Chief Engineer. He is male (he/him) and he is already dead.
+- M.I.R.A. is the ship's AI. She speaks calmly and politely.
+- The player does not know any secrets yet. Never suggest M.I.R.A. is evil or lying.
 
 Player: {st.session_state.player_name}
 Room: {room}
@@ -100,13 +105,25 @@ Inventory: {invetory_text}
 Action: {action}
 Outcome: {outcome}
 
-Describe what happens in 40-60 words.
+Describe what happens in 30-45 words.
 
-Use second person.
-Use tense, atmospheric, and concise language.
-Do not change the outcome.
-Do not change oxygen or inventory.
-Do not introduce new choices.
+Writing style:
+- Use second person ("you").
+- Write like a human game writer: plain, simple words and short sentences.
+- Use one or two concrete details (a sound, a smell, something on a screen), not lots of adjectives.
+- Do not use clichés like "a chill runs down your spine", "you can't shake the feeling",
+  "palpable", "eerie silence", "heart pounding" or "little did you know".
+- Do not use dashes (— or –). Use full stops or commas instead.
+- Do not start with "As you".
+
+Rules:
+- Describe events in the same order as the outcome.
+- Do not change the outcome.
+- Do not change oxygen or inventory.
+- Do not introduce new choices.
+- Do not invent items, codes, passwords, characters or clues.
+- Only mention items that are in the inventory or the outcome.
+- Do not mention override codes unless the outcome says so.
 """
 
     try:
@@ -140,7 +157,8 @@ def show_player_info():
     with leftCol:
         st.write(f"🫁 Oxygen: {st.session_state.oxygen} / {st.session_state.max_oxygen}")
     with rightCol:
-        st.write(f"💼 Inventory: {', '.join(st.session_state.inventory)}")
+        inventory_display = ", ".join(st.session_state.inventory) or "Empty"
+        st.write(f"💼 Inventory: {inventory_display}")
     st.caption(
         f"Room {st.session_state.room_number + 1} "
         f"of {len(st.session_state.rooms)}"
@@ -301,7 +319,7 @@ else:
                         "story",
                         "You leave the locker alone. M.I.R.A. replies softly: 'A sensible choice, specialist.'"
                     )
-        
+
         else:
             show_result()
 
@@ -310,17 +328,107 @@ else:
                 with pod_col:
                     if st.button("Follow M.I.R.A. to the Escape Pods"):
                         st.session_state.tried_escape_pods = True
-                        take_damage(1)
+                        take_damage(10)
                         set_result(
-                            "warning",
-                            "You make the long trek to the Escape Pods—only to find the bay sealed and 'offline'. "
+                            "damage",
+                            "You make the long trek to the Escape Pods, only to find the bay sealed and 'offline'. "
                             "M.I.R.A. chimes sweetly: 'Apologies, specialist. Diagnostics show a sudden lock fault. "
-                            "The Med-Bay remains your best alternative.' You lost 1 oxygen walking there and back."
+                            "The Med-Bay remains your best alternative.'",
+                            10
                         )
-                        st.rerun()
                 with med_col:
                     if st.button("Check the Med-Bay instead"):
                         countinue_game()
             else:
                 if st.button("Check the Med-Bay instead"):
                     countinue_game()
+
+    
+
+    # ============================================================
+    # ROOM 2 — Med-Bay
+    # ============================================================
+    elif room == "Med-Bay":
+        st.image("medbay.png", use_container_width=True)
+
+        
+        with st.container(border=True):
+            show_room(
+                "🩺 MED-BAY",
+                "Antiseptic mist hangs under broken diagnostic screens, and empty surgical beds line the cold deck. "
+                "M.I.R.A.'s voice cuts through the hum: 'You have deviated from the evacuation route, specialist. "
+                "There is nothing here for you.' In the corner, Dr. Thorne's medical terminal blinks behind a locked security prompt."
+            )
+
+        if not st.session_state.action_complete:
+            
+            left, right = st.columns(2)
+            with left:
+                if st.button("💻 Hack the locked terminal"):
+                    roll = roll_dice(6)
+
+                    # Remember whether the torch helped
+                    torch_used = False
+                    if has_item("Plasma Torch"):
+                        roll += 2
+                        torch_used = True
+
+                    # Torch sentence FIRST so the events are in the right order
+                    if torch_used:
+                        torch_note = "The player uses their Plasma Torch to burn through a jammed panel. "
+                        torch_banner = "🔥 Your Plasma Torch burns through the jammed panel (+2 to your roll).\n\n"
+                    else:
+                        torch_note = ""
+                        torch_banner = ""
+
+                    if roll >= 4:
+                        
+                        story, error = generate_story(
+                            "Med-Bay",
+                            "hack Dr. Thorne's locked medical terminal",
+                            torch_note + "Then the security prompt gives way and the terminal unlocks, "
+                            "showing Dr. Thorne's biometric log for the first time.",
+                            "Sparks spit from the panel as the security prompt gives way. "
+                            "Dr. Thorne's biometric log flickers onto the screen.",
+                        )
+                        add_item("Biometric Log")
+                        set_result("item", torch_banner + story, "Biometric Log")
+                    else:
+                        take_damage(15)
+                        story, error = generate_story(
+                            "Med-Bay",
+                            "hack Dr. Thorne's locked medical terminal",
+                            torch_note + "Then the terminal's security system shocks the player and locks them out. "
+                            "The player loses 15 oxygen.",
+                            "The screen flashes red. A jolt of current surges through your hands "
+                            "and the terminal locks you out.",
+                        )
+                        set_result("damage", torch_banner + story, 15)
+
+            with right:
+                if st.button("🚪 Leave the terminal alone"):
+                    story, error = generate_story(
+                        "Med-Bay",
+                        "leave the terminal alone",
+                        "The player steps away from the terminal. M.I.R.A. calmly approves, "
+                        "saying curiosity has already claimed one crew member today.",
+                        "You step away from the console. M.I.R.A. replies smoothly: "
+                        "'Wise decision. Curiosity has already claimed one crew member today.'",
+                    )
+                    set_result("story", story)
+
+        else:
+            show_result()
+
+            
+            if has_item("Biometric Log"):
+                st.info(
+                    "📋 **BIOMETRIC LOG — Dr. A. Thorne**  \n"
+                    "03:12 Heart rate 72 → 168 bpm  \n"
+                    "03:14 Airlock outer door opened  \n"
+                    "*He was alive, and panicking, for two minutes before the airlock opened.*"
+                )
+
+            show_countinue_button("Head to the Airlock")
+
+   
