@@ -501,3 +501,59 @@ else:
             show_countinue_button("Head to the Crew Quarters")
 
 
+# ============================================================
+    # ROOM 4 — Crew Quarters
+# ============================================================
+    elif room == "Crew Quarters":
+        st.image("crewroom.png", use_container_width=True)
+
+        with st.container(border=True):
+            show_room(
+                "🛏️ CREW QUARTERS",
+                "Rows of empty bunks line the narrow room. Thorne's bunk is the only one that's messy, "
+                "with clothes thrown on the floor and a cracked tablet half under his pillow. "
+                "A spare oxygen canister is clipped to the wall by the door. "
+                "M.I.R.A. speaks without warmth: 'Dr. Thorne's belongings are company property. Do not touch them.'"
+            )
+
+        if not st.session_state.action_complete:
+            left, right = st.columns(2)
+
+            # CLUE choice: Thorne's tablet
+            with left:
+                if st.button("📱 Read Thorne's tablet"):
+                    story, error = generate_story(
+                        "Crew Quarters",
+                        "read Dr. Thorne's cracked tablet",
+                        "The player picks up Dr. Thorne's cracked tablet. The screen still works and shows "
+                        "an unfinished note he was writing before he died.",
+                        "The screen is cracked but still lights up. Thorne's last note is open, half written.",
+                    )
+                    add_item("Thorne's Tablet")
+                    set_result("item", story, "Thorne's Tablet")
+
+            # SURVIVAL choice: oxygen canister 
+            with right:
+                if st.button("🫧 Take the oxygen canister"):
+                    healed = heal_player(25)
+                    story, error = generate_story(
+                        "Crew Quarters",
+                        "take the spare oxygen canister from the wall",
+                        f"The player clips the spare oxygen canister to their suit and breathes more easily. "
+                        f"They recover {healed} oxygen.",
+                        "You unclip the canister and connect it. Cold, clean air fills your lungs.",
+                    )
+                    set_result("heal", story, healed)
+
+        else:
+            show_result()
+
+            if has_item("Thorne's Tablet"):
+                st.info(
+                    "📱 **THORNE'S TABLET — unfinished note**  \n"
+                    "*Found it. Directive 9. The company told M.I.R.A. to protect the sample "
+                    "in the Cargo Hold above everything else. Above us.*  \n"
+                    "*I'm going to jettison it before she*"
+                )
+
+            show_countinue_button("Head to the Cargo Hold")
