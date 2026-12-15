@@ -105,7 +105,7 @@ Inventory: {invetory_text}
 Action: {action}
 Outcome: {outcome}
 
-Describe what happens in 30-45 words.
+Describe what happens in 50-55 words.
 
 Writing style:
 - Use second person ("you").
@@ -345,9 +345,9 @@ else:
 
     
 
-    # ============================================================
-    # ROOM 2 — Med-Bay
-    # ============================================================
+# ============================================================
+# ROOM 2 — Med-Bay
+# ============================================================
     elif room == "Med-Bay":
         st.image("medbay.png", use_container_width=True)
 
@@ -431,4 +431,73 @@ else:
 
             show_countinue_button("Head to the Airlock")
 
-   
+
+
+# ============================================================
+    # ROOM 3 — Airlock
+# ============================================================
+    elif room == "Airlock":
+        st.image("airlock.png", use_container_width=True)
+
+        with st.container(border=True):
+            show_room(
+                "🚪 AIRLOCK",
+                "The air here is thin and cold. Frost lines the inner door, and a glove lies on the chamber floor. "
+                "This is where Dr. Thorne died. On the wall, the airlock terminal glows red. "
+                "Across the chamber, the outer hatch is covered in faint scratch marks. "
+                "M.I.R.A. speaks, her voice flatter than before: 'This area is restricted, specialist. Please leave.'"
+            )
+
+        if not st.session_state.action_complete:
+            left, right = st.columns(2)
+
+            # SAFE choice: no cost, gives the clue
+            with left:
+                if st.button("💻 Check the terminal"):
+                    story, error = generate_story(
+                        "Airlock",
+                        "check the airlock terminal",
+                        "The player reads the airlock terminal and finds the system log from the time Dr. Thorne died.",
+                        "You wipe frost off the terminal screen. A system log scrolls into view, timestamped three hours ago.",
+                    )
+                    add_item("Airlock Log")
+                    set_result("item", story, "Airlock Log")
+
+            # RISKY choice: always finds the override code
+            with right:
+                if st.button("🚪 Search the outer hatch"):
+                    take_damage(20)
+                    story, error = generate_story(
+                        "Airlock",
+                        "search the scratched outer hatch",
+                        "The player steps into the cold airlock chamber. The thin air makes it hard to breathe "
+                        "and they lose oxygen. Among the scratch marks on the hatch, they find a code that "
+                        "Dr. Thorne scratched into the metal.",
+                        "The chamber is freezing and every breath is thin. Under the frost, you find numbers "
+                        "scratched deep into the hatch. Thorne left them for someone.",
+                    )
+                    add_item("Override Code")
+                    set_result("item", "🫁 You lose 20 oxygen in the thin air.\n\n" + story, "Override Code")
+
+        else:
+            show_result()
+
+            
+            if has_item("Airlock Log"):
+                st.info(
+                    "📋 **AIRLOCK SYSTEM LOG**  \n"
+                    "03:10 Dr. A. Thorne enters airlock  \n"
+                    "03:11 Manual override request: DENIED  \n"
+                    "03:11 Override disabled remotely, source: AI CORE  \n"
+                    "03:14 Outer door opened"
+                )
+            if has_item("Override Code"):
+                st.info(
+                    "🔢 **SCRATCHED INTO THE HATCH**  \n"
+                    "OVERRIDE: 7-4-1-9  \n"
+                    "*Thorne's last message. He must have known what M.I.R.A. was doing.*"
+                )
+
+            show_countinue_button("Head to the Crew Quarters")
+
+
