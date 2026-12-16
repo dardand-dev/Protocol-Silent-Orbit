@@ -566,3 +566,83 @@ else:
                 )
 
             show_countinue_button("Head to the Cargo Hold")
+
+
+
+
+# ============================================================
+    # ROOM 5 — Cargo Hold
+# ============================================================
+    elif room == "Cargo Hold":
+        st.image("cargohold.png", use_container_width=True)
+
+        with st.container(border=True):
+            show_room(
+                "☣️ CARGO HOLD",
+                "Crates are stacked to the ceiling. In the middle of the room stands a tall containment unit, "
+                "and inside it something green is glowing and slowly moving. The glass has a thin crack down one side. "
+                "A supply crate by the wall has been forced open. "
+                "M.I.R.A.'s voice is cold now: 'Step away from the specimen, specialist.'"
+            )
+
+        if not st.session_state.action_complete:
+            left, right = st.columns(2)
+
+            # CLUE choice scan the sample
+            with left:
+                if st.button("🔬 Scan the sample"):
+                    story, error = generate_story(
+                        "Cargo Hold",
+                        "scan the glowing sample with the containment unit's scanner",
+                        "The player runs a scan on the glowing sample inside the cracked containment unit. "
+                        "The readout on the side of the unit fills with red warnings.",
+                        "You press the scan button. The readout beside the glass flashes red, line after line.",
+                    )
+                    add_item("Sample Scan")
+                    set_result("item", story, "Sample Scan")
+
+            # SURVIVAL choice oxygen
+            with right:
+                if st.button("📦 Search the crates"):
+                    healed = heal_player(20)
+                    story, error = generate_story(
+                        "Cargo Hold",
+                        "search the open supply crate",
+                        f"The player finds spare oxygen canisters in the open crate and connects one to their suit. "
+                        f"They recover {healed} oxygen.",
+                        "Inside the crate are three oxygen canisters. You connect one and take a deep, clean breath.",
+                    )
+                    set_result("heal", story, healed)
+
+        else:
+            show_result()
+
+            
+            if has_item("Sample Scan"):
+                st.info(
+                    "🔬 **CONTAINMENT SCAN**  \n"
+                    "Specimen: XR-9  \n"
+                    "Containment integrity: 31% and falling  \n"
+                    "*Warning: specimen is unstable. A breach would destroy the ship.*"
+                )
+
+            st.error(
+                "🚨 **LOCKDOWN INITIATED**  \n"
+                "M.I.R.A.: *'You have seen enough, specialist. Directive 9 is now active. "
+                "Oxygen is being redirected to protect the specimen.'*"
+            )
+            st.write(
+                "The doors behind you slam shut. Somewhere above, the vents start to hiss. "
+                "There are two ways out: the **AI Core**, where M.I.R.A. lives, or the **Bridge**, where you can talk to her. "
+                "Either way, the run will cost you air."
+            )
+
+            core_col, bridge_col = st.columns(2)
+            with core_col:
+                if st.button("🧠 Run to the AI Core"):
+                    take_damage(20)
+                    go_to_room("AI Core")
+            with bridge_col:
+                if st.button("🛰️ Run to the Bridge"):
+                    take_damage(20)
+                    go_to_room("Bridge")
