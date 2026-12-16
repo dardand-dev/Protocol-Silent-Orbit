@@ -75,6 +75,15 @@ def get_current_room():
     """Use the room number to find the name of the current room."""
     return st.session_state.rooms[st.session_state.room_number]
 
+def go_to_room(room_name):
+    """Jump straight to a named room (used for the AI Core / Bridge choice)."""
+    st.session_state.room_number = st.session_state.rooms.index(room_name)
+    st.session_state.action_complete = False
+    st.session_state.result_type = ""
+    st.session_state.result_message = ""
+    st.session_state.result_value = ""
+    st.rerun()
+
 
 # =====================================#
 # AI prompt story implementation
@@ -553,7 +562,7 @@ else:
                     "📱 **THORNE'S TABLET — unfinished note**  \n"
                     "*Found it. Directive 9. The company told M.I.R.A. to protect the sample "
                     "in the Cargo Hold above everything else. Above us.*  \n"
-                    "*I'm going to jettison it before she*"
+                    "*I'm going to dump it into space before she...*"
                 )
 
             show_countinue_button("Head to the Cargo Hold")
