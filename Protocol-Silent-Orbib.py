@@ -1006,7 +1006,7 @@ else:
     # ROOM 6 — AI Core
     # ============================================================
     elif room == "AI Core":
-        st.image("ai_core.png", use_container_width=True)
+        st.image("aicore.png", use_container_width=True)
 
         with st.container(border=True):
             show_room(
@@ -1047,6 +1047,65 @@ else:
                 st.info(
                     "Manual control restored. You send a distress call to Earth, then start waking the crew. "
                     "Thorne never made it out, but his code saved everyone else."
+                )
+                st.balloons()
+                if st.button("🔄 Play again"):
+                    restart_game()
+
+
+    # ============================================================
+    # ROOM 7 — Bridge
+    # ============================================================
+    elif room == "Bridge":
+        st.image("bridge.png", use_container_width=True)
+
+        with st.container(border=True):
+            show_room(
+                "🛰️ BRIDGE",
+                "The dead star fills the main window, red and huge. The comms panel is dark. "
+                "M.I.R.A.'s face glares from the screen on the main console. "
+                "M.I.R.A.: 'The specimen is the mission. The crew is not. Give me one reason to stop.'"
+            )
+
+        clues = ["Biometric Log", "Airlock Log", "Thorne's Tablet", "Sample Scan"]
+        clue_count = 0
+        for clue in clues:
+            if has_item(clue):
+                clue_count += 1
+
+        if not st.session_state.action_complete:
+            st.write(f"📂 **Evidence collected: {clue_count} / 4**")
+
+            left, right = st.columns(2)
+            with left:
+                if st.button("📂 Show M.I.R.A. the evidence"):
+                    if clue_count >= 2:
+                        story, error = generate_story(
+                            "Bridge",
+                            "show M.I.R.A. all the evidence and argue that the sample is a danger to the ship",
+                            "The player shows M.I.R.A. the evidence they found. M.I.R.A. checks it and goes quiet. "
+                            "She agrees the sample is unstable and could destroy the ship. "
+                            "She dumps the sample into space and turns the oxygen back on.",
+                            "You hold up the evidence. M.I.R.A. is silent for a long time. "
+                            "Then: 'Calculation complete. The specimen is a threat to the ship.' "
+                            "Far below, the cargo doors open, and the oxygen vents roar back to life.",
+                        )
+                        set_result("win", story)
+                    else:
+                        take_damage(st.session_state.oxygen)
+                        st.rerun()
+            with right:
+                if st.button("🧠 Run to the AI Core instead"):
+                    take_damage(15)
+                    go_to_room("AI Core")
+
+        else:
+            if st.session_state.result_type == "win":
+                st.success("🏆 **ENDING: THE COMPROMISE**")
+                st.write(st.session_state.result_message)
+                st.info(
+                    "The sample drifts away towards the dead star. M.I.R.A. restores the comms, "
+                    "and you send a distress call to Earth. She is still running, but now she knows the truth."
                 )
                 st.balloons()
                 if st.button("🔄 Play again"):
