@@ -1051,11 +1051,3 @@ else:
                 st.balloons()
                 if st.button("🔄 Play again"):
                     restart_game()
-
-    # ============================================================
-    # ROOMS NOT BUILT YET
-    # ============================================================
-    else:
-        st.info(f"🚧 The {room} is still being built.")
-        if st.button("🔄 Restart"):
-            restart_game()
